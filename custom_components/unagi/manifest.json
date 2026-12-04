@@ -1,10 +1,12 @@
 {
   "domain": "unagi",
-  "name": "Unagi Electricity Price Forecast",
-  "codeowners": ["@sixuniform"]
+  "name": "Swedish Electricity Price Forecast (Unagi / RECO)",
+  "codeowners": [
+    "@sixuniform"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/sixuniform/home-assistant-unagi",
   "issue_tracker": "https://github.com/sixuniform/home-assistant-unagi/issues",
   "iot_class": "cloud_polling",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

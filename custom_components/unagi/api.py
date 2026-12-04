@@ -7,19 +7,19 @@ from typing import Any
 
 from aiohttp import ClientError, ClientResponseError, ClientSession
 
-from .const import API_BASE_URL, API_TIMEOUT_SECONDS, AREAS
+from .const import API_TIMEOUT_SECONDS, AREAS, UNAGI_API_BASE_URL
 
 
 class UnagiApiError(Exception):
-    """Base exception for Unagi API errors."""
+    """Base exception for electricity forecast API errors."""
 
 
 class UnagiApiConnectionError(UnagiApiError):
-    """Raised when the Unagi feed cannot be reached."""
+    """Raised when a forecast feed cannot be reached."""
 
 
 class UnagiApiDataError(UnagiApiError):
-    """Raised when the Unagi feed returns unexpected data."""
+    """Raised when a forecast feed returns unexpected data."""
 
 
 class UnagiApiClient:
@@ -34,7 +34,7 @@ class UnagiApiClient:
         if self._area not in AREAS:
             raise UnagiApiDataError(f"Unsupported bidding area: {self._area}")
 
-        url = f"{API_BASE_URL}/{self._area}.json"
+        url = f"{UNAGI_API_BASE_URL}/{self._area}.json"
         try:
             async with asyncio.timeout(API_TIMEOUT_SECONDS):
                 async with self._session.get(
@@ -73,4 +73,14 @@ class UnagiApiClient:
             if not isinstance(day.get("hours"), list):
                 raise UnagiApiDataError("A day is missing hours[]")
 
+        # Added in 0.2.0; legacy 0.1.0 entries are interpreted as Unagi.
+        payload["source"] = "unagi"
+        payload["region"] = self._area
+        payload["region_source"] = "source"
+        payload["region_declared_by_source"] = True
+        payload["unit_declared_by_source"] = True
+        payload["currency_declared_by_source"] = True
+        payload.setdefault("source_name", "Unagi")
+        payload.setdefault("attribution", "Data: Unagi — unagieel.net")
+        payload.setdefault("resolution_minutes", 60)
         return payload
