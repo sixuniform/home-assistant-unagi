@@ -1,0 +1,44 @@
+{
+  "title": "Svensk elprisprognos",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Välj prognoskälla",
+        "description": "Välj vilken publik prognosleverantör som ska användas. Befintliga Unagi-konfigurationer fortsätter att använda Unagi efter uppdateringen.",
+        "data": {
+          "source": "Prognoskälla"
+        }
+      },
+      "unagi": {
+        "title": "Konfigurera Unagi",
+        "description": "Välj svenskt elområde och hur ofta Home Assistant ska hämta Unagis publika JSON-flöde.",
+        "data": {
+          "area": "Elområde",
+          "update_interval_hours": "Uppdateringsintervall (timmar)"
+        }
+      },
+      "reco_v3": {
+        "title": "Konfigurera RECO Elprisprognos v3",
+        "description": "Välj en områdesetikett och uppdateringsintervall. Viktigt: RECO-arkivet anger inte vilket elområde prognosen gäller. Valet märker endast HA-entiteten och ändrar inte datakällan.",
+        "data": {
+          "area": "Områdesetikett (ej verifierad av källan)",
+          "update_interval_hours": "Uppdateringsintervall (timmar)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Detta Unagi-område är redan konfigurerat, eller så finns redan den enda RECO-arkivposten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Prognosinställningar",
+        "description": "Ändra hur ofta Home Assistant kontrollerar den valda källan. Cachade värden uppdateras lokalt med källans egen upplösning mellan hämtningarna.",
+        "data": {
+          "update_interval_hours": "Uppdateringsintervall (timmar)"
+        }
+      }
+    }
+  }
+}
