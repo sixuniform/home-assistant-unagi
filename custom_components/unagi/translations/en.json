@@ -1,25 +1,40 @@
 {
-  "title": "Unagi Electricity Price Forecast",
+  "title": "Swedish Electricity Price Forecast",
   "config": {
     "step": {
       "user": {
-        "title": "Add Unagi forecast",
-        "description": "Choose the Swedish bidding area and how often Home Assistant may fetch the public Unagi JSON feed. Unagi normally refreshes only a few times per day.",
+        "title": "Choose prediction source",
+        "description": "Choose which public forecast provider to use. Existing Unagi entries remain Unagi when upgrading.",
+        "data": {
+          "source": "Prediction source"
+        }
+      },
+      "unagi": {
+        "title": "Configure Unagi",
+        "description": "Choose the Swedish bidding area and how often Home Assistant should fetch Unagi's public JSON feed.",
         "data": {
           "area": "Bidding area",
+          "update_interval_hours": "Update interval (hours)"
+        }
+      },
+      "reco_v3": {
+        "title": "Configure RECO Elprisprognos v3",
+        "description": "Choose an area label and polling interval. Important: the supplied RECO archive does not identify a bidding area. The selected area only labels the HA entity; it does not filter or alter the source data.",
+        "data": {
+          "area": "Area label (not verified by the feed)",
           "update_interval_hours": "Update interval (hours)"
         }
       }
     },
     "abort": {
-      "already_configured": "This bidding area is already configured."
+      "already_configured": "This Unagi area is already configured, or the single RECO archive entry already exists."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Unagi options",
-        "description": "Change how often the integration checks the public forecast file. Cached hourly values continue to advance locally between network updates.",
+        "title": "Forecast options",
+        "description": "Change how often Home Assistant checks the selected provider. Cached values continue to advance locally at the source's native resolution between network updates.",
         "data": {
           "update_interval_hours": "Update interval (hours)"
         }
