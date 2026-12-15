@@ -19,9 +19,9 @@
       },
       "reco_v3": {
         "title": "Configure RECO Elprisprognos v3",
-        "description": "Choose an area label and polling interval. Important: the supplied RECO archive does not identify a bidding area. The selected area only labels the HA entity; it does not filter or alter the source data.",
+        "description": "Choose a polling interval. The current live RECO endpoint declares zone SE3 and only provides that bidding area.",
         "data": {
-          "area": "Area label (not verified by the feed)",
+          "area": "Bidding area",
           "update_interval_hours": "Update interval (hours)"
         }
       }

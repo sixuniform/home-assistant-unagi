@@ -188,9 +188,9 @@ class UnagiPriceSensor(CoordinatorEntity[UnagiDataUpdateCoordinator], SensorEnti
             self._attr_name = f"RECO v3 {area}"
             identifiers = {(DOMAIN, f"reco_v3_{area}")}
             manufacturer = "RECO Elprisprognos"
-            model = "V3 archived forecast"
+            model = "V3 live forecast feed"
             configuration_url = (
-                "https://reco-elprislabb.sethakan.chatgpt.site/"
+                "https://sector7.nu/reco-v3.php"
             )
         else:
             # Keep the 0.1.0 unique ID and device identifier for existing users.
@@ -352,6 +352,11 @@ class UnagiPriceSensor(CoordinatorEntity[UnagiDataUpdateCoordinator], SensorEnti
             "source_prices_resolution_minutes": data.get("prices_resolution_minutes"),
             "source_forecast_start": data.get("forecast_start"),
             "source_forecast_end": data.get("forecast_end"),
+            "source_feed_schema": data.get("feed_schema"),
+            "source_feed_source": data.get("feed_source"),
+            "source_price_description": data.get("price_description"),
+            "source_range_utc": data.get("range_utc"),
+            "source_approved_for_control": data.get("approved_for_control"),
             "source_data_notes": data.get("source_data_notes"),
             ATTR_ACCURACY: data.get("accuracy"),
             ATTR_FORECAST_DATA: _rich_forecast(data),

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "unagi"
 NAME = "Swedish Electricity Price Forecast"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 CONF_SOURCE = "source"
 CONF_AREA = "area"
@@ -18,12 +18,12 @@ SOURCE_OPTIONS = [
 ]
 
 AREAS = ("SE1", "SE2", "SE3", "SE4")
+RECO_AREAS = ("SE3",)
 DEFAULT_AREA = "SE3"
 UPDATE_INTERVAL_OPTIONS = (3, 6, 12, 24)
 DEFAULT_UPDATE_INTERVAL_HOURS = 6
 
 UNAGI_API_BASE_URL = "https://catch.unagieel.net/v1/forecast"
-# RECO_API_URL = "https://reco-elprislabb.sethakan.chatgpt.site/v3-archive.json"
 RECO_API_URL = "https://sector7.nu/reco-v3.php"
 API_TIMEOUT_SECONDS = 30
 SOURCE_TIME_ZONE = "Europe/Stockholm"

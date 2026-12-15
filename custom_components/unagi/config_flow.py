@@ -23,6 +23,7 @@ from .const import (
     DEFAULT_AREA,
     DEFAULT_UPDATE_INTERVAL_HOURS,
     DOMAIN,
+    RECO_AREAS,
     SOURCE_OPTIONS,
     SOURCE_RECO_V3,
     SOURCE_UNAGI,
@@ -92,7 +93,7 @@ class UnagiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_reco_v3(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Configure the RECO v3 archive and its descriptive area label."""
+        """Configure RECO v3 and its source-declared bidding area."""
         if user_input is not None:
             area = user_input[CONF_AREA]
             await self.async_set_unique_id(SOURCE_RECO_V3)
@@ -110,7 +111,7 @@ class UnagiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_AREA, default=DEFAULT_AREA): vol.In(AREAS),
+                vol.Required(CONF_AREA, default="SE3"): vol.In(RECO_AREAS),
                 vol.Required(
                     CONF_UPDATE_INTERVAL_HOURS,
                     default=DEFAULT_UPDATE_INTERVAL_HOURS,
