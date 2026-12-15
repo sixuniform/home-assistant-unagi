@@ -19,9 +19,9 @@
       },
       "reco_v3": {
         "title": "Konfigurera RECO Elprisprognos v3",
-        "description": "Välj en områdesetikett och uppdateringsintervall. Viktigt: RECO-arkivet anger inte vilket elområde prognosen gäller. Valet märker endast HA-entiteten och ändrar inte datakällan.",
+        "description": "Välj uppdateringsintervall. Det nuvarande RECO-flödet anger elområde SE3 och tillhandahåller endast detta område.",
         "data": {
-          "area": "Områdesetikett (ej verifierad av källan)",
+          "area": "Elområde",
           "update_interval_hours": "Uppdateringsintervall (timmar)"
         }
       }
