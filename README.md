@@ -8,8 +8,8 @@ Both providers are normalized to a common sensor interface with Nordpool-style `
 
 - Select the prediction source during setup:
   - **Unagi** — area-specific public forecast JSON.
-  - **RECO Elprisprognos v3** — archived V3 prediction runs.
-- Choose an area label (`SE1`–`SE4`). For RECO this is only a label because the archive does not publish an area. The single RECO archive can be configured once; it is not a separate feed for each bidding area.
+  - **RECO Elprisprognos v3** — live V3 forecast feed with archived model snapshots.
+- Choose an area. Unagi supports `SE1`–`SE4`; the current RECO live endpoint currently provides `SE3` only and declares that zone in its response. The RECO feed can be configured once.
 - Select a network polling interval: **3, 6, 12 or 24 hours** (default **6 hours**).
 - One coordinated HTTP request per configured entry and interval.
 - No per-entity polling and no tight retry loop.
@@ -54,18 +54,18 @@ Unagi's forecast and accuracy data are stated by its provider to be free for per
 
 ### RECO Elprisprognos v3
 
-- Endpoint: `https://reco-elprislabb.sethakan.chatgpt.site/v3-archive.json`
-- Native resolution in the supplied archive: **15 minutes**.
-- `prices` is a continuous series of `[Unix milliseconds, value]` pairs. In the inspected archive it contained 960 quarter-hour records spanning ten days, including the current day.
-- `runs` contains archived model snapshots. Each run has `model`, `issued_at`, `version`, `resolution_minutes`, `kind`, `source` and `points`.
-- Each `points` item is `[Unix milliseconds, value]`.
-- The integration selects the latest valid run with `model == "v3"` and remaining future points. The separate `model == "market"` records are deliberately not substituted for the requested V3 model.
-- In the supplied archive, the latest V3 run was version `v0.1.6-adaptive-sheet-date-fix`, issued on 2026-12-04 at 11:04 Europe/Stockholm, with 192 points covering 2026-12-05 and 2026-12-06.
-- The `prices` array is used for the current day's reference-price periods. The selected V3 run supplies future prediction periods.
-- The archive does not provide low/high confidence bounds, so `low` and `high` remain `None`.
-- The archive does **not** declare bidding area, currency, unit or tax/fee basis. The area selected during setup is only an entity label; it does not filter the source data. Values are passed through unchanged. `SEK/kWh` is the integration's display assumption, not metadata verified from the archive.
+- Endpoint: `https://sector7.nu/reco-v3.php`
+- Live schema: `reco-elprislabb-live-v1`.
+- The current endpoint declares `zone: SE3`, `resolution_minutes: 15`, and `unit: SEK/kWh exkl moms och avgifter`. The configured area must match the endpoint's `zone`; the current endpoint is an SE3 feed, not four separate area feeds.
+- `prices` contains `[Unix milliseconds, value]` pairs from the source's `nordpool_day_ahead_official_with_reference_history` series. Past dates are ignored by the sensor; current/future official price periods are preferred over model forecasts when complete.
+- `reco_v3` contains flat rows of `[period_start_epoch_ms, value, run_issued_epoch_ms, "V3", version]`. The integration groups rows by `run_issued_epoch_ms` and selects the newest eligible snapshot with remaining future periods. This prevents values from different forecast runs being mixed together.
+- `reco_v1`, `reco_v2` and `reco_v3_research` are retained by the source but are not used for the RECO V3 price sensor. The separate research W/WJ series are not assumed to be confidence bounds.
+- `latest_runs` is source status metadata; the V3 selection is taken from the issued-at groups in `reco_v3`.
+- The endpoint explicitly reports `approvedForControl: false` in the supplied live response. The integration exposes this as `source_approved_for_control`; **do not use RECO model forecasts for automated EMS control while this flag is false**.
+- Values are passed through unchanged. The source declares SEK/kWh excluding VAT and fees. No additional tax, grid fee or retailer markup is applied.
+- The parser remains backward-compatible with the previous `v3-archive.json` format (`prices` + `runs[]`) for users or installations still receiving that shape.
 
-**Important:** Before using RECO values in cost calculations or automatic energy-control decisions, verify with the feed owner which Swedish bidding area the series represents and the exact currency/tax/fee basis.
+**Important:** Although the live feed identifies SE3 and gives its price unit/basis, its `approvedForControl` field is currently false. Treat the V3 series as an informational forecast until the provider explicitly changes that status and its control-use terms are clear.
 
 ## Polling and local updates
 
@@ -92,7 +92,7 @@ For a RECO entry labelled SE3:
 sensor.reco_v3_se3
 ```
 
-The RECO `SE3` suffix is a user-selected label only; the archive itself does not identify a bidding area.
+The RECO `SE3` suffix matches the live feed's declared `zone: SE3`. If the feed changes zone, the configured area must be changed to match.
 
 Both entities expose the common arrays:
 
@@ -113,7 +113,7 @@ raw_today:
     value: 1.2345
 ```
 
-`tomorrow_valid` is true only when the source provides a full day marked as actual. A speculative RECO V3 run therefore leaves it false.
+`tomorrow_valid` is true only when the source provides a full day marked as actual/official. A day containing only speculative RECO V3 values leaves it false.
 
 The `raw_forecast` attribute preserves the common `start`, `end`, `value`, `forecast`, `low`, `high`, `kind` and horizon information, plus model metadata when available.
 

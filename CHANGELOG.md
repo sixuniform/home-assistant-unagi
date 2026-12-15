@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+- Change the RECO endpoint to `https://sector7.nu/reco-v3.php`.
+- Add support for `reco-elprislabb-live-v1` responses with flat `reco_v3[]` rows instead of `runs[]`.
+- Group V3 points by their per-row `issued_at` value and select the newest still-valid snapshot, avoiding mixed model runs at duplicate timestamps.
+- Validate the live feed's declared zone against the configured bidding area; the current endpoint declares SE3.
+- Read explicit SEK/kWh ex-VAT-and-fees unit metadata and expose the source's `approvedForControl` flag.
+- Keep backward compatibility with the previous `v3-archive.json` (`runs[]`) schema.
+
 ## 0.2.0
 
 - Add a setup-time provider selector for Unagi and RECO Elprisprognos v3.
